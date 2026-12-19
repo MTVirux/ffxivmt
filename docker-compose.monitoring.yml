@@ -34,10 +34,12 @@ services:
       - ffmt_network
 
   ffmt_grafana:
-    image: grafana/grafana:11.3.0
+    image: grafana/grafana:11.6.16
     container_name: ffmt_grafana
     restart: unless-stopped
     logging: *logging
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       - ffmt_prometheus
     environment:

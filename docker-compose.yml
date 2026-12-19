@@ -31,6 +31,10 @@ services:
     container_name: ffmt_backend
     restart: "always"
     logging: *logging
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     depends_on:
       - ffmt_elastic
       - ffmt_redis
@@ -53,12 +57,16 @@ services:
     image: ffmt_frontend
     restart: unless-stopped
     logging: *logging
+    security_opt:
+      - no-new-privileges:true
 
   ffmt_proxy:
     container_name: ffmt_proxy
     image: caddy:2-alpine
     restart: unless-stopped
     logging: *logging
+    security_opt:
+      - no-new-privileges:true
     ports:
       - "80:80"
       - "443:443"
@@ -78,6 +86,8 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
     logging: *logging
+    security_opt:
+      - no-new-privileges:true
     command:
       - redis-server
       - --save
@@ -139,6 +149,10 @@ services:
     image: ffmt_ws_worker
     restart: always
     logging: *logging
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     depends_on:
       - ffmt_redis
     environment:

@@ -3,6 +3,30 @@
 
 {
     email {$ZERO_SSL_USER_EMAIL}
+
+    servers {
+        # 443/udp is not published, so don't advertise HTTP/3.
+        protocols h1 h2
+        # Slow or oversized requests must not hold connections open.
+        timeouts {
+            read_header 10s
+            read_body 30s
+            idle 2m
+        }
+        max_header_size 64KB
+    }
+}
+
+(security_headers) {
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy strict-origin-when-cross-origin
+        Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        -Server
+        -Via
+    }
 }
 
 {$ZERO_SSL_MAIN_DOMAIN} {
@@ -11,7 +35,22 @@
         format json
     }
 
+    import security_headers
+    # The SPA loads item icons from universalis-ffxiv.github.io and calls the
+    # Universalis REST and WebSocket APIs straight from the browser.
+    header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://universalis-ffxiv.github.io; font-src 'self' data:; connect-src 'self' https://universalis.app wss://universalis.app; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
     encode gzip zstd
+
+    # The API only takes GETs, so nothing legitimate sends a large body.
+    request_body {
+        max_size 64KB
+    }
+
+    # Internal endpoint, not routed publicly.
+    handle /api/v1/updatedb/* {
+        respond 404
+    }
 
     handle /api/* {
         reverse_proxy ffmt_backend:8080
@@ -30,6 +69,15 @@
 }
 
 {$ZERO_SSL_MONITORING_DOMAIN} {
+    import security_headers
     encode gzip zstd
-    reverse_proxy ffmt_grafana:3000
+
+    # Internal endpoint, not routed publicly.
+    handle /metrics* {
+        respond 404
+    }
+
+    handle {
+        reverse_proxy ffmt_grafana:3000
+    }
 }
