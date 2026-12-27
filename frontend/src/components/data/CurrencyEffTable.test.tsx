@@ -27,10 +27,16 @@ it('keeps market links paired with items when the table sorts by score', () => {
   );
 
   const [, first, second] = html.split('<tbody>')[1].split('<tr');
-  expect(first).toContain('href="/item/3"');
-  expect(first).toContain('data-test-id="universalis-3"');
-  expect(first).toContain('href="https://universalis.app/market/3"');
-  expect(second).toContain('href="/item/2"');
-  expect(second).toContain('data-test-id="universalis-2"');
-  expect(second).toContain('href="https://universalis.app/market/2"');
+  for (const [row, item] of [[first, rows[1]], [second, rows[0]]] as const) {
+    expect(row).toContain(`href="/item/${item.id}"`);
+    const marketLink = row.match(/<a [^>]*>/g)?.find((link) =>
+      link.includes(`data-test-id="universalis-${item.id}"`),
+    );
+    expect(marketLink).toContain(`href="https://universalis.app/market/${item.id}"`);
+    expect(marketLink).toContain('target="_blank"');
+    expect(marketLink).toContain('rel="noreferrer noopener"');
+    expect(marketLink).toContain(
+      `aria-label="View market for ${item.name} on Universalis (opens in a new tab)"`,
+    );
+  }
 });

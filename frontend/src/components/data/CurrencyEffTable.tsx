@@ -12,7 +12,7 @@ type Props = {
   onUnignore?: (id: number) => void;
 };
 
-const MARKET_ACTION = 'View market';
+const marketLinkText = 'View market';
 const DEFAULT_SORT: SortingState = [{ id: 'ffmt_score', desc: true }];
 
 export default function CurrencyEffTable({ rows, ignoredItemIds, onIgnore, onUnignore }: Props) {
@@ -116,9 +116,9 @@ export default function CurrencyEffTable({ rows, ignoredItemIds, onIgnore, onUni
             rel="noreferrer noopener"
             className="text-accent hover:underline"
             data-test-id={`universalis-${row.original.id}`}
-            aria-label={`${MARKET_ACTION} for ${row.original.name} on Universalis (opens in a new tab)`}
+            aria-label={`${marketLinkText} for ${row.original.name} on Universalis (opens in a new tab)`}
           >
-            {`${MARKET_ACTION} ↗`}
+            {`${marketLinkText} ↗`}
           </a>
         ),
       },
