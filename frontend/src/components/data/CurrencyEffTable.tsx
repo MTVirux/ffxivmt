@@ -104,6 +104,22 @@ export default function CurrencyEffTable({ rows, ignoredItemIds, onIgnore, onUni
           </span>
         ),
       },
+      {
+        id: 'universalis',
+        header: 'Universalis',
+        enableSorting: false,
+        cell: ({ row }) => (
+          <a
+            href={`https://universalis.app/market/${row.original.id}`}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="text-accent hover:underline"
+            aria-label={`View ${row.original.name} on Universalis (opens in a new tab)`}
+          >
+            View market ↗
+          </a>
+        ),
+      },
     ];
     if (onIgnore || onUnignore) {
       base.push(makeActionsColumn<CurrencyEfficiencyRow>({ ignoredItemIds, onIgnore, onUnignore }));
