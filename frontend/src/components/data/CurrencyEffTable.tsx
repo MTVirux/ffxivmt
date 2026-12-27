@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { type ColumnDef, type SortingState } from '@tanstack/react-table';
-import { useMemo } from 'react';
+import * as React from 'react';
 import type { CurrencyEfficiencyRow } from '../../api/types';
 import { formatGilCompact, formatNumber } from '../../lib/format';
 import DataTable, { makeActionsColumn } from './DataTable';
@@ -12,10 +12,11 @@ type Props = {
   onUnignore?: (id: number) => void;
 };
 
+const MARKET_ACTION = 'View market';
 const DEFAULT_SORT: SortingState = [{ id: 'ffmt_score', desc: true }];
 
 export default function CurrencyEffTable({ rows, ignoredItemIds, onIgnore, onUnignore }: Props) {
-  const columns = useMemo<ColumnDef<CurrencyEfficiencyRow>[]>(() => {
+  const columns = React.useMemo<ColumnDef<CurrencyEfficiencyRow>[]>(() => {
     const base: ColumnDef<CurrencyEfficiencyRow>[] = [
       {
         id: 'name',
@@ -114,9 +115,10 @@ export default function CurrencyEffTable({ rows, ignoredItemIds, onIgnore, onUni
             target="_blank"
             rel="noreferrer noopener"
             className="text-accent hover:underline"
-            aria-label={`View ${row.original.name} on Universalis (opens in a new tab)`}
+            data-test-id={`universalis-${row.original.id}`}
+            aria-label={`${MARKET_ACTION} for ${row.original.name} on Universalis (opens in a new tab)`}
           >
-            View market ↗
+            {`${MARKET_ACTION} ↗`}
           </a>
         ),
       },
