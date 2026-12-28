@@ -5,7 +5,7 @@ application.
 
 | Dir | Contents | Applied automatically? |
 |---|---|---|
-| `schema/` | Idempotent `CREATE KEYSPACE` / `CREATE TABLE IF NOT EXISTS`, numbered in dependency order. | Yes, but only on a **fresh** container: compose bind-mounts this dir at `/startup_scripts` and `run_entrypoints.sh` runs `cqlsh -f` over every `*.cql` once Scylla answers CQL. |
+| `schema/` | Idempotent `CREATE KEYSPACE` / `CREATE TABLE IF NOT EXISTS`, numbered in dependency order. | Compose mounts this directory at `/startup_scripts`. Once Scylla answers CQL, `run_entrypoints.sh` applies the files in order. |
 | `migrations/` | Non-idempotent one-offs (`ALTER TABLE`, drops). | No - never runs on its own. |
 
 The Scylla VM has no day-2 automation - `redeploy.sh` is app-VM only - so an
@@ -19,6 +19,19 @@ docker exec -i ffmt_scylla_node cqlsh -f - < scripts/cql/migrations/<file>.cql
 
 Adding a table means adding one file under `schema/` with the next number.
 There is no second copy to keep in sync.
+
+## Keyspace replication
+
+Set `SCYLLA_REPLICATION_FACTOR` in `.env` before the first Scylla startup, or
+export it before rendering the `env` template. For example, set
+`SCYLLA_REPLICATION_FACTOR=3` for three replicas on a cluster with at least
+three nodes. Use a positive integer without leading zeros. An unset or empty
+value defaults to `1` for single-node deployments.
+
+The entrypoint applies the setting in memory when it runs `01_keyspace.cql`.
+Running the file directly with `cqlsh` still uses its default of `1`.
+Because the statement uses `CREATE KEYSPACE IF NOT EXISTS`, changing the
+setting and restarting the container will not alter an existing keyspace.
 
 ## Ordering hazards
 
