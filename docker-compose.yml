@@ -99,6 +99,8 @@ services:
       dockerfile: ./docker/dockerfiles/Dockerfile_scylla
     image: ffmt_scylla
     profiles: ["scylla"]
+    environment:
+      SCYLLA_REPLICATION_FACTOR: "${SCYLLA_REPLICATION_FACTOR:-1}"
     restart: "unless-stopped"
     logging: *logging
     # Host ports are published only by docker-compose.scylla-vm.yml. Compose
