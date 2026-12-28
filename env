@@ -1,8 +1,7 @@
-# This is an envsubst template, not a working file: every placeholder below is
-# filled in by scripts/bootstrap/app.sh and scripts/bootstrap/redeploy.sh, which
-# write the result to .env before `docker compose up`. Plain `cp env .env` leaves
-# the placeholders as-is; for local dev export them and run envsubst yourself.
-# Substituted vars are the ZERO_SSL_*, the private IPs and the Archive__* below.
+# The app, Scylla and redeploy scripts in scripts/bootstrap/ render this template
+# to .env with envsubst before running Docker Compose. For local development,
+# export the relevant variables and run `envsubst < env > .env`. Copying the
+# template directly leaves the placeholders unresolved.
 
 COMPOSE_PROJECT_NAME=ffmt
 
@@ -15,6 +14,9 @@ ZERO_SSL_MONITORING_DOMAIN=${ZERO_SSL_MONITORING_DOMAIN}
 # Both are empty in single-host dev.
 SCYLLA_PRIVATE_IP=${SCYLLA_PRIVATE_IP}
 APP_PRIVATE_IP=${APP_PRIVATE_IP}
+
+# Optional on first creation of the ffmt keyspace. Compose defaults to 1.
+SCYLLA_REPLICATION_FACTOR=${SCYLLA_REPLICATION_FACTOR}
 
 # Whichever of the two above belongs to *this* VM - the role scripts set it
 # before rendering. node_exporter binds it to stay off the public NIC.
